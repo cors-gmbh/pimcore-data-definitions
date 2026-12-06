@@ -1,0 +1,36 @@
+# Pimcore Studio suites (profile `ui_studio`, features/ui/studio): the navigation and the widgets of the bundle and its
+# Studio API, driven by the kit's Studio contexts. The widgets of the bundle carry no test ids of their own, so the
+# browser steps stop at opening them; what they send is covered through the Studio API.
+default:
+    suites:
+        ui_studio_data_definitions_navigation:
+            contexts: &ui_studio_contexts
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - CoreShop\Bundle\TestBundle\Context\Hook\StudioStateContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Hook\DataDefinitionsContext
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\ClassContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Transform\DataDefinitionContext
+
+                - CoreShop\Bundle\TestBundle\Context\Setup\ClassContext
+                - CoreShop\Bundle\TestBundle\Context\Setup\StudioUserContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\SourceContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\DataDefinitionContext
+
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\ImportContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\RunContext
+
+                - CoreShop\Bundle\TestBundle\Context\Ui\Studio\LoginContext
+                - CoreShop\Bundle\TestBundle\Context\Ui\Studio\NavigationContext
+                - CoreShop\Bundle\TestBundle\Context\Ui\Studio\PanelContext
+                - CoreShop\Bundle\TestBundle\Context\Ui\Studio\StudioApiContext
+            filters:
+                tags: "@ui_studio&&@data_definitions_navigation"
+
+        ui_studio_data_definitions_api:
+            contexts: *ui_studio_contexts
+            filters:
+                tags: "@ui_studio&&@data_definitions_api"
