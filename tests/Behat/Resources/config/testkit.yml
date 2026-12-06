@@ -1,0 +1,48 @@
+# Registries whose types data-driven features cover with one example each (CoverageContext): a type added to the
+# bundle without an example fails the feature that lists the registry.
+core_shop_test:
+    type_registries:
+        interpreter:
+            kinds:
+                interpreter: data_definitions.interpreters
+        setter:
+            kinds:
+                setter: data_definitions.setters
+        getter:
+            kinds:
+                getter: data_definitions.getters
+        import provider:
+            kinds:
+                provider: data_definitions.import_providers
+        export provider:
+            kinds:
+                provider: data_definitions.export_providers
+        cleaner:
+            kinds:
+                cleaner: data_definitions.cleaners
+        import rule:
+            kinds:
+                condition: data_definitions.import_rule.conditions
+                action: data_definitions.import_rule.actions
+
+    # The definitions as the Studio API steps address them ({id:import definition:Products}).
+    resources:
+        import definition: data_definitions.repository.import_definition
+        export definition: data_definitions.repository.export_definition
+
+    # The widgets the bundle adds to Studio (src/Resources/assets/pimcore-studio/src/modules/menu.tsx); the steps write
+    # them as "the CoreShop import definitions panel", the group is for the step about all of them.
+    studio:
+        panels:
+            import definitions:
+                path: [Automation & Integration, Data Definitions, Import Definitions]
+                widget: data-definitions-import
+                group: data definitions
+            export definitions:
+                path: [Automation & Integration, Data Definitions, Export Definitions]
+                widget: data-definitions-export
+                group: data definitions
+            data definition runs:
+                path: [Automation & Integration, Data Definitions, Runs]
+                widget: data-definitions-runs
+                group: data definitions

@@ -1,21 +1,61 @@
-# Repo-specific test configuration for the Behat suites (features/). Lives next to the synced
-# config.yaml so that the synced file stays byte-identical to the template.
+# Repo-specific configuration of the Behat test app (features/, tests/Behat) on the CoreShop testing kit. Lives next
+# to the synced config.yaml so that the synced file stays byte-identical to its template.
+# Docs: docs/running-the-tests.md
 imports:
-    - { resource: '../../../tests/DataDefinitionsBundle/Behat/Resources/config/services.yml' }
+    # CoreShop's Behat services: its fixtures, assertions, hooks and its registry entries (core_shop_test)
+    - { resource: ../../../vendor/coreshop/core-shop/src/CoreShop/Behat/Resources/config/services.yml }
+    # Isolation of the parallel lanes (no effect without the lane variables, e.g. in CI)
+    - { resource: ../../../vendor/coreshop/core-shop/src/CoreShop/Bundle/TestBundle/Resources/config/app/lanes.php }
+    - { resource: ../../../tests/Behat/Resources/config/services.yml }
 
 parameters:
     # The synced test/config.yaml pins pimcore.encryption.secret to a dummy key; Pimcore validates the
     # product key against this parameter, so the registered secret must win (files load alphabetically).
     pimcore.encryption.secret: '%env(PIMCORE_ENCRYPTION_SECRET)%'
 
-services:
-    Symfony\Component\HttpFoundation\Session\Storage\Handler\NullSessionHandler: ~
+# Fallback for runs that export no PIMCORE_OPENSEARCH_DSN — the DSN itself
+# cannot be set here, the Generic Data Index bundle re-declares it from the
+# environment in its prepend() and that wins over app config.
+pimcore_open_search_client:
+    clients:
+        default:
+            hosts: ['http://127.0.0.1:9200']
 
 framework:
     session:
-        handler_id: 'Symfony\Component\HttpFoundation\Session\Storage\Handler\NullSessionHandler'
+        handler_id: ~
+        storage_factory_id: session.storage.factory.mock_file
+        name: MOCKSESSID
+        gc_probability: null
     cache:
         app: cache.adapter.filesystem
+    # The interpreters "asset_url" and "assets_url" download through this client; in tests every request is answered by
+    # tests/Behat/Service/HttpClientMock, so no scenario needs network access.
+    http_client:
+        mock_response_factory: Instride\Bundle\DataDefinitionsBundle\Behat\Service\HttpClientMock
+    messenger:
+        # Imports and runs are executed in the process that dispatches them (Behat or the web server), so a scenario
+        # sees the result without a worker.
+        transports:
+            data_definitions_import: 'sync://'
+            data_definitions_run: 'sync://'
+
+# The kit's web servers run without the debug kernel: Pimcore's full page cache would serve cached pages to other
+# sessions.
+pimcore:
+    full_page_cache:
+        enabled: false
+
+# CoreShop core (registered for the test app only, config/bundles.php) attaches its logout listeners to the event
+# dispatcher of its storefront firewall "coreshop_frontend". The app has no storefront (and firewalls cannot be added
+# outside config/packages/security.yaml), so a dispatcher of its own stands in; nothing ever dispatches to it.
+services:
+    security.event_dispatcher.coreshop_frontend:
+        class: Symfony\Component\EventDispatcher\EventDispatcher
+
+# No telemetry pings from test runs.
+core_shop_telemetry:
+    enabled: false
 
 data_definitions:
     config_location:
