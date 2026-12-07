@@ -136,5 +136,8 @@ Then select them with an absolute path before calling the kit: `export TESTKIT_C
 
 ## CI
 
-`.github/workflows/behat_domain.yml` and `.github/workflows/behat_ui_studio.yml` call the reusable Behat workflow of
-`coreshop/workflow-collection` with the `default` and the `ui_studio` profile.
+`.github/workflows/behat_domain.yml` and `.github/workflows/behat_ui_studio.yml` call `behat.yaml` of
+`cors-gmbh/shared-workflows` with the `default` and the `ui_studio` profile: a mirror of the Behat workflow of
+`coreshop/workflow-collection` that takes the Pimcore registration (`PIMCORE_ENCRYPTION_SECRET`,
+`PIMCORE_PRODUCT_KEY`, ...) as the explicit secret `env_local`, since `secrets: inherit` does not reach a workflow of
+another organization.
