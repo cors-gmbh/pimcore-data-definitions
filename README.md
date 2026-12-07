@@ -1,39 +1,73 @@
 [![CORS - One system. Down to the Core.](https://raw.githubusercontent.com/cors-gmbh/.github/refs/heads/main/cors-banner.jpg)](https://cors.gmbh)
 
-Data Definitions allows you to define your DataObject Imports and Exports using a nice GUI and re-run the definitions
-as often you like. Everything within Data Definitions is extendable.
+# cors/data-definitions
 
-![Interface](docs/images/mapping.png)
+Data Definitions imports data into Pimcore data objects and exports data objects to files. You configure a definition
+once in Pimcore Studio (source, target class, field mapping) and run it as often as you like, from Studio, the console
+or a messenger worker. Every part of the pipeline is a tagged service you can replace or extend.
+
+## Features
+
+- Import from CSV, Excel (XLSX), JSON, XML, the Pimcore database, an external database or raw data passed in by code
+- Export to CSV, Excel (XLSX), JSON or XML, with an optional XSLT transformation
+- Field mapping with 24 interpreters, plus 4 for CoreShop (asset download, relations, expressions, Twig, import rules, prices, …)
+- Setters and getters for localized fields, object bricks, field collections, classification stores and CoreShop store values
+- Loader, filter, runner, cleaner and persister services to control how objects are found, skipped, saved and cleaned up
+- Run history in Studio with live progress, a log per run, stop, re-run and file upload
+- Console commands for running, listing and importing definitions
 
 ## Requirements
-* Pimcore 2026 (Pimcore Studio)
 
-## Getting started
+- PHP 8.3 or higher
+- Pimcore 2026.2 or higher with Pimcore Studio (`pimcore/studio-backend-bundle` and `pimcore/studio-ui-bundle` 2026.2 or higher)
+- CoreShop resource, rule and Pimcore bundles 2026 (installed with the package)
+- A messenger worker to run definitions started from Studio
+- Optional: CoreShop for the CoreShop interpreters, setters and getters; `xsltproc` for XSLT in XML exports
+
+## Installation
+
 ```bash
-# Install via composer
 composer require cors/data-definitions
 ```
 
+Register the bundle in `config/bundles.php`:
+
 ```php
-// Add to config/bundles.php
 return [
     // ...
-    \Instride\Bundle\DataDefinitionsBundle\DataDefinitionsBundle::class => ['all' => true]
+    Instride\Bundle\DataDefinitionsBundle\DataDefinitionsBundle::class => ['all' => true],
 ];
 ```
 
+Install it and publish the Studio assets:
+
 ```bash
-# Install the bundle via command-line
 bin/console pimcore:bundle:install DataDefinitionsBundle
+bin/console assets:install
 ```
 
- * Reload Pimcore
- * Open Settings -> Import Definitions or Export Definitions
+Start a worker for runs started from Studio:
+
+```bash
+bin/console messenger:consume data_definitions_run
+```
+
+Then open *Automation & Integration → Data Definitions* in Studio. See [Getting started](docs/01-getting-started.md)
+for permissions, workers and updating an existing installation.
 
 ## Documentation
- - [Import Definitions](./docs/imports.md)
- - [Export Definitions](./docs/exports.md)
- - [Running the Tests](./docs/running-the-tests.md)
+
+- [Getting started](docs/01-getting-started.md) – concepts, Studio, permissions, workers, updating
+- [Configuration](docs/02-configuration.md) – `data_definitions` configuration reference and definition storage
+- [Import definitions](docs/03-import/01-import-definitions.md) – settings, object key and path, mapping, what happens per row
+- [Import providers](docs/03-import/02-providers.md) – the data sources and their params
+- [Setters](docs/03-import/03-setters.md) – writing values into localized fields, bricks, field collections, …
+- [Loaders, cleaners and persisters](docs/03-import/04-loaders-cleaners-persisters.md) – finding, saving and cleaning up objects
+- [Export definitions](docs/04-export-definitions.md) – fetcher, export providers and getters
+- [Interpreters](docs/05-interpreters.md) – every bundled interpreter and import rules
+- [Commands](docs/06-commands.md) – console commands and their options
+- [Runs](docs/07-runs.md) – run history, logs, params and starting runs from code
+- [Extending](docs/08-extending.md) – custom providers, interpreters, setters, runners and the other extension points
 
 ## Development
 
@@ -97,8 +131,5 @@ The build is shipped as an archive in `src/Resources/build-dist/` and is
 committed by the `Studio Frontend Build` workflow on pushes to a version branch.
 
 ## License
-**CORS GmbH**  
-[cors.gmbh](https://www.cors.gmbh), office@cors.gmbh  
-Copyright © CORS GmbH. All rights reserved.
 
-For licensing details please visit [LICENSE.md](LICENSE.md)
+Copyright © CORS GmbH. Licensed under the CORS License, see [LICENSE.md](LICENSE.md).
