@@ -27,6 +27,8 @@ jobs:
       install-data-hub: false
       run-symfony-server: false
       run-bundle-installer: "DataDefinitionsBundle"
+      # The XSLT transformation of the xml export provider runs xsltproc.
+      apt-packages: "xsltproc"
     secrets:
       composer_auth: ${{ secrets.COMPOSER_AUTH }}
       # Written to .env.local and .env.test.local; empty values are dropped, so the instance identifier
