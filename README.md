@@ -33,6 +33,7 @@ bin/console pimcore:bundle:install DataDefinitionsBundle
 ## Documentation
  - [Import Definitions](./docs/imports.md)
  - [Export Definitions](./docs/exports.md)
+ - [Running the Tests](./docs/running-the-tests.md)
 
 ## Development
 
@@ -65,22 +66,24 @@ Pimcore 2026 refuses to boot without a registered instance: the instance identif
 [license.pimcore.com](https://license.pimcore.com) to obtain them; CI reads the same three
 values from the repository secrets `PIMCORE_ENCRYPTION_SECRET`, `PIMCORE_INSTANCE_IDENTIFIER`
 and `PIMCORE_PRODUCT_KEY` (`.github/workflows/static.yaml` writes them to `.env.local` through the
-shared `php-test` workflow, `.github/workflows/behat.yml` passes them as environment variables).
+shared `php-test` workflow; the Behat workflows hand them to the reusable workflow of
+`coreshop/workflow-collection`).
 
 Static checks run the same way as in CI (`ecs.php`, `phpstan.neon` and `psalm.xml` import the
 public `coreshop/test-setup` rule set, because the shared `cors/dev` package is not available to a
 public repository):
 
 ```bash
-vendor/bin/ecs check src
+vendor/bin/ecs check
 vendor/bin/phpstan analyse
 vendor/bin/psalm
 ```
 
-The Behat suites (`features/`) run against the same kernel in the `test` environment:
+The Behat suites (`features/`) run on CoreShop's testing kit against the same application in the `test`
+environment, see [Running the Tests](./docs/running-the-tests.md):
 
 ```bash
-vendor/bin/behat --config behat.yml.dist -p default
+vendor/bin/coreshop-testkit run features/domain
 ```
 
 ### Studio frontend build

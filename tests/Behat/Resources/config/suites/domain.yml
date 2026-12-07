@@ -1,0 +1,72 @@
+# Domain suites (profile `default`, features/domain): no browser, the kit's class contexts, CoreShop's store and
+# currency contexts (for the CoreShop interpreters and setters) and the contexts of this bundle.
+default:
+    suites:
+        domain_data_definitions_import:
+            contexts: &domain_contexts
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Hook\DataDefinitionsContext
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\ClassContext
+                - coreshop.behat.context.transform.store
+                - coreshop.behat.context.transform.country
+                - coreshop.behat.context.transform.currency
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Transform\DataDefinitionContext
+
+                - CoreShop\Bundle\TestBundle\Context\Setup\ClassContext
+                - coreshop.behat.context.setup.store
+                - coreshop.behat.context.setup.country
+                - coreshop.behat.context.setup.currency
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\ClassFieldContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\SourceContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\DataDefinitionContext
+
+                - CoreShop\Bundle\TestBundle\Context\CoverageContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\ImportContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\ExportContext
+                - Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\RunContext
+            filters:
+                tags: "@domain&&@data_definitions_import"
+
+        domain_data_definitions_provider:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_provider"
+
+        domain_data_definitions_cleaner:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_cleaner"
+
+        domain_data_definitions_filter:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_filter"
+
+        domain_data_definitions_interpreter:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_interpreter"
+
+        domain_data_definitions_setter:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_setter"
+
+        domain_data_definitions_export:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_export"
+
+        domain_data_definitions_import_rule:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_import_rule"
+
+        domain_data_definitions_run:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@data_definitions_run"

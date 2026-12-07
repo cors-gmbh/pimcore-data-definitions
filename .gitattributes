@@ -12,10 +12,12 @@
 /templates                              export-ignore
 /Kernel.php                             export-ignore
 /behat.yml.dist                         export-ignore
-/behat-bootstrap.php                    export-ignore
+/BehatKernel.php                        export-ignore
+/.testkit.env                           export-ignore
 /docker-compose.yaml                    export-ignore
 /compose.override.yaml                  export-ignore
 /.env                                   export-ignore
+/.env.dev                               export-ignore
 /.env.local                             export-ignore
 /.gitattributes                         export-ignore
 /.gitignore                             export-ignore

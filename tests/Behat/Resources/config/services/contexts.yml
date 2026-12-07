@@ -1,0 +1,111 @@
+services:
+    _defaults:
+        public: true
+
+    # Services
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Service\WorkingDirectory:
+        arguments:
+            - '%kernel.project_dir%'
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Service\Placeholders:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\ClassStorageInterface'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\WorkingDirectory'
+            - '@coreshop.repository.store'
+            - '@coreshop.repository.currency'
+            - '@doctrine.dbal.default_connection'
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Service\ValueFormatter: ~
+
+    # Responses of the HTTP client in the test app (config/packages/test/data_definitions.yaml)
+    Instride\Bundle\DataDefinitionsBundle\Behat\Service\HttpClientMock:
+        arguments:
+            - '%kernel.project_dir%/src/Resources/fixtures'
+
+    # Filter of the test app, used by features/domain/filter
+    Instride\Bundle\DataDefinitionsBundle\Behat\Service\Filter\SimpleFilter:
+        tags:
+            - { name: data_definitions.filter, type: simple }
+
+    # Hooks
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Hook\DataDefinitionsContext:
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\WorkingDirectory'
+        tags:
+            - { name: fob.context_service }
+
+    # Transforms
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Transform\DataDefinitionContext:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\SharedStorageInterface'
+            - '@data_definitions.repository.import_definition'
+            - '@data_definitions.repository.export_definition'
+        tags:
+            - { name: fob.context_service }
+
+    # Setup
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\DataDefinitionContext:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\SharedStorageInterface'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\Placeholders'
+            - '@data_definitions.factory.import_definition'
+            - '@data_definitions.factory.export_definition'
+            - '@data_definitions.manager.import_definition'
+            - '@form.factory'
+            - '@data_definitions.form.registry.provider'
+            - '@data_definitions.form.registry.export_provider'
+            - '@data_definitions.form.registry.interpreter'
+            - '@data_definitions.form.registry.setter'
+            - '@data_definitions.form.registry.getter'
+            - '@data_definitions.form.registry.fetcher'
+        tags:
+            - { name: fob.context_service }
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\SourceContext:
+        arguments:
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\WorkingDirectory'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\Placeholders'
+            - '@doctrine.dbal.default_connection'
+            - '%kernel.project_dir%/src/Resources/fixtures'
+        tags:
+            - { name: fob.context_service }
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Setup\ClassFieldContext:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\ClassStorageInterface'
+        tags:
+            - { name: fob.context_service }
+
+    # Domain
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\ImportContext:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\SharedStorageInterface'
+            - '@Instride\Bundle\DataDefinitionsBundle\Importer\ImporterInterface'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\Placeholders'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\ValueFormatter'
+            - '@data_definitions.registry.provider'
+        tags:
+            - { name: fob.context_service }
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\ExportContext:
+        arguments:
+            - '@Instride\Bundle\DataDefinitionsBundle\Exporter\ExporterInterface'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\WorkingDirectory'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\Placeholders'
+        tags:
+            - { name: fob.context_service }
+
+    Instride\Bundle\DataDefinitionsBundle\Behat\Context\Domain\RunContext:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\SharedStorageInterface'
+            - '@Instride\Bundle\DataDefinitionsBundle\Run\RunManager'
+            - '@Instride\Bundle\DataDefinitionsBundle\Run\RunRepository'
+            - '@Instride\Bundle\DataDefinitionsBundle\Behat\Service\Placeholders'
+        tags:
+            - { name: fob.context_service }
