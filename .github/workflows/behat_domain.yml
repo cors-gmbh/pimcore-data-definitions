@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   behat:
-    uses: cors-gmbh/shared-workflows/.github/workflows/behat.yaml@behat-mirror
+    uses: cors-gmbh/shared-workflows/.github/workflows/behat.yaml@main
     with:
       php_versions: '["8.4", "8.5"]'
       pimcore_versions: '["^2026.2"]'
